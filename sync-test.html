@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="/sync.js"></script>
+    <title>Sync Test</title>
+</head>
+<body style="background:#111;color:#fff;font-family:monospace;padding:20px;">
+    <h1>Sync Test Page</h1>
+    <button onclick="sendTest()" style="padding:20px 40px;font-size:24px;background:green;color:white;border:none;border-radius:10px;cursor:pointer;">
+        SEND TEST
+    </button>
+    <div id="log" style="margin-top:20px;font-size:18px;white-space:pre-wrap;"></div>
+    <script>
+        function log(msg) {
+            document.getElementById('log').textContent += new Date().toLocaleTimeString() + ' - ' + msg + '\n';
+            console.log(msg);
+        }
+
+        function sendTest() {
+            var state = JSON.parse(localStorage.getItem('game5State') || '{}');
+            state.testPing = Date.now();
+            state.gamePhase = 'queued';
+            state.queuedTeamName = 'TEST TEAM';
+            localStorage.setItem('game5State', JSON.stringify(state));
+            log('SENT: gamePhase=queued, testPing=' + state.testPing);
+        }
+
+        // Poll for changes
+        var lastPing = 0;
+        setInterval(function() {
+            var state = JSON.parse(localStorage.getItem('game5State') || '{}');
+            if (state.testPing && state.testPing !== lastPing) {
+                lastPing = state.testPing;
+                log('RECEIVED: gamePhase=' + state.gamePhase + ', testPing=' + state.testPing);
+            }
+        }, 300);
+
+        log('Page loaded. Waiting for sync...');
+        window.addEventListener('syncReady', function() {
+            log('syncReady event fired!');
+        });
+    </script>
+</body>
+</html>
