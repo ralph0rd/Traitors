@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>window.onerror=function(m,s,l,c,e){var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:red;color:white;padding:10px;font-size:14px;max-height:40vh;overflow:auto;';document.body?document.body.prepend(d):document.addEventListener('DOMContentLoaded',function(){document.body.prepend(d);});}d.innerHTML+='<b>ERROR:</b> '+m+' (line '+l+')<br>';return false;};</script>
+    <script src="/sync.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alan View - Game 5 Controller (TV Titles)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+
+        /* Toggle Button - Always visible */
+        .toggle-btn {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 2rem;
+            background: #c9a961;
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Word Display Mode (what Floor 2 sees) */
+        .word-mode {
+            display: none;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #2a2a2a 0%, #1a1a1a 40%, #000000 100%);
+        }
+
+        .word-mode.active {
+            display: flex;
+        }
+
+        .big-word {
+            font-size: 6rem;
+            color: #c9a961;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 0 0 60px rgba(201, 169, 97, 0.8);
+            text-align: center;
+            padding: 2rem;
+            line-height: 1.1;
+        }
+
+        /* Control Mode */
+        .control-mode {
+            display: none;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .control-mode.active {
+            display: block;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #333;
+        }
+
+        h1 {
+            color: #c9a961;
+            font-size: 2rem;
+        }
+
+        .section {
+            background: #252525;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #333;
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            color: #c9a961;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .button {
+            padding: 0.8rem 1.5rem;
+            background: #c9a961;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .button:hover { background: #d4af37; }
+        .button.success { background: #10ad74; }
+        .button.danger { background: #aa4011; color: #fff; }
+        .button.secondary { background: #555; color: #fff; }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #c9a961;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .team-card {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .team-card h3 {
+            color: #c9a961;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-card .wins {
+            font-size: 2.5rem;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .correct-btn {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            background: #10ad74;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .correct-btn:active {
+            transform: scale(0.97);
+            background: #0d8a5d;
+        }
+
+        .correct-btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .current-title-display {
+            text-align: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #1a1a1a;
+            border-radius: 8px;
+            border: 2px solid #c9a961;
+        }
+
+        .current-title-display .title-label {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .current-title-display .title-text {
+            color: #c9a961;
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .current-title-display .title-progress {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Team Assignment */
+        .team-assign-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+        .team-roster-col {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid #333;
+            min-height: 200px;
+        }
+        .team-roster-col h3 {
+            color: #c9a961;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+        .assign-player-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.5rem;
+            margin-bottom: 0.4rem;
+            background: #252525;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        .assign-player-item img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .assign-player-item span {
+            flex: 1;
+        }
+        .assign-player-item button {
+            background: #c9a961;
+            color: #000;
+            border: none;
+            border-radius: 3px;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+            font-family: 'Antipol', sans-serif;
+            font-size: 0.75rem;
+        }
+        .assign-player-item .remove-btn {
+            background: #aa4011;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toggle Button -->
+    <button class="toggle-btn" onclick="toggleMode()">
+        <span id="toggleText">Show Word</span>
+    </button>
+
+    <!-- Word Display Mode -->
+    <div class="word-mode" id="wordMode">
+        <div class="big-word" id="bigWord">HELICOPTER</div>
+    </div>
+
+    <!-- Control Mode -->
+    <div class="control-mode active" id="controlMode">
+        <div class="header">
+            <h1>Game 5: Cabin Telephone - TV Titles</h1>
+        </div>
+
+        <!-- Team Names -->
+        <div class="section">
+            <h2>Team Names</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Team 1 Name</label>
+                    <input type="text" id="team1NameInput" value="TEAM 1" style="text-transform: uppercase;">
+                </div>
+                <div class="form-group">
+                    <label>Team 2 Name</label>
+                    <input type="text" id="team2NameInput" value="TEAM 2" style="text-transform: uppercase;">
+                </div>
+                <div class="form-group">
+                    <label>Team 3 Name</label>
+                    <input type="text" id="team3NameInput" value="TEAM 3" style="text-transform: uppercase;">
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="button success" onclick="updateTeamNames()">Save Team Names</button>
+            </div>
+        </div>
+
+        <!-- Team Assignment -->
+        <div class="section">
+            <h2>Assign Players to Teams</h2>
+            <div class="team-assign-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+                <div class="team-roster-col">
+                    <h3 id="teamAHeader">Team 1</h3>
+                    <div id="teamAPlayers"></div>
+                </div>
+                <div class="team-roster-col">
+                    <h3 id="teamBHeader">Team 2</h3>
+                    <div id="teamBPlayers"></div>
+                </div>
+                <div class="team-roster-col">
+                    <h3 id="teamCHeader">Team 3</h3>
+                    <div id="teamCPlayers"></div>
+                </div>
+                <div class="team-roster-col">
+                    <h3>Unassigned</h3>
+                    <div id="unassignedPlayers"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TV Titles List -->
+        <div class="section">
+            <h2>TV Titles (one per line, 20 per round)</h2>
+            <div class="form-group">
+                <textarea id="wordListInput" rows="8" placeholder="BREAKING BAD&#10;THE OFFICE&#10;STRANGER THINGS&#10;GAME OF THRONES" style="text-transform: uppercase; font-size: 1rem;"></textarea>
+            </div>
+            <div class="button-group">
+                <button class="button success" onclick="loadWordList()">Save List</button>
+                <button class="button" onclick="randomizeWordList()">Randomize Order</button>
+                <button class="button secondary" onclick="clearWordList()">Clear List</button>
+            </div>
+            <div style="margin-top: 0.5rem; color: #666; font-size: 0.9rem;">
+                Titles loaded: <strong id="wordCountDisplay">0</strong> | Current title: <strong id="currentWordIndex">-</strong>
+            </div>
+        </div>
+
+        <!-- Queue & Turn Control -->
+        <div class="section">
+            <h2>Turn Control</h2>
+
+            <!-- Timer Length -->
+            <div class="form-group" style="max-width: 200px; margin: 0 auto 1rem auto;">
+                <label style="text-align: center;">Timer Length (seconds)</label>
+                <input type="number" id="timerLengthInput" value="90" min="10" max="300" style="text-align: center; font-size: 1.3rem;">
+            </div>
+
+            <!-- Current Status -->
+            <div style="font-size: 1.5rem; color: #c9a961; text-align: center; margin: 1rem 0;">
+                <strong>Status:</strong> <span id="turnStatus" style="font-size: 1.8rem;">IDLE</span>
+            </div>
+
+            <!-- Timer -->
+            <div style="text-align: center; margin: 1rem 0;">
+                <div style="font-size: 4rem; color: #c9a961; font-weight: bold;" id="timerDisplay">0:00</div>
+            </div>
+
+            <!-- Queue Buttons -->
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: #aaa; font-size: 0.9rem; margin-bottom: 0.5rem; text-align: center;">Step 1: Queue a team</label>
+                <div class="button-group" style="justify-content: center;">
+                    <button class="button" style="background: #555; color: #fff;" onclick="queueTeam('A')">Queue Team 1</button>
+                    <button class="button" style="background: #555; color: #fff;" onclick="queueTeam('B')">Queue Team 2</button>
+                    <button class="button" style="background: #555; color: #fff;" onclick="queueTeam('C')">Queue Team 3</button>
+                </div>
+            </div>
+
+            <!-- Start Turn -->
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: #aaa; font-size: 0.9rem; margin-bottom: 0.5rem; text-align: center;">Step 2: Start the turn</label>
+                <div class="button-group" style="justify-content: center;">
+                    <button class="button success" onclick="startTurn()" style="font-size: 1.3rem; padding: 1rem 3rem;" id="startTurnBtn">▶ START TURN</button>
+                </div>
+            </div>
+
+            <!-- Current Title Display -->
+            <div class="current-title-display" id="currentTitleDisplay" style="display: none;">
+                <div class="title-label">SHOWING TO ACTORS:</div>
+                <div class="title-text" id="currentTitleText">-</div>
+                <div class="title-progress" id="currentTitleProgress">-</div>
+            </div>
+
+            <!-- Correct Button -->
+            <button class="correct-btn" id="correctBtn" onclick="confirmCorrect()" disabled>CORRECT - NEXT TITLE</button>
+
+            <!-- Timer Controls -->
+            <div class="button-group" style="justify-content: center; margin-top: 1rem;">
+                <button class="button secondary" onclick="pauseTimer()">Pause</button>
+                <button class="button secondary" onclick="resumeTimer()">Resume</button>
+                <button class="button danger" onclick="endTurn()">End Turn</button>
+            </div>
+        </div>
+
+        <!-- Team Scores -->
+        <div class="section">
+            <h2>Team Scores</h2>
+            <div class="score-display">
+                <div class="team-card">
+                    <h3 id="scoreTeamAName">TEAM 1</h3>
+                    <div class="wins" id="teamAWins">0</div>
+                    <button class="button" onclick="adjustScore('A', 1)">+1</button>
+                    <button class="button secondary" style="margin-top: 0.3rem;" onclick="adjustScore('A', -1)">-1</button>
+                </div>
+                <div class="team-card">
+                    <h3 id="scoreTeamBName">TEAM 2</h3>
+                    <div class="wins" id="teamBWins">0</div>
+                    <button class="button" onclick="adjustScore('B', 1)">+1</button>
+                    <button class="button secondary" style="margin-top: 0.3rem;" onclick="adjustScore('B', -1)">-1</button>
+                </div>
+                <div class="team-card">
+                    <h3 id="scoreTeamCName">TEAM 3</h3>
+                    <div class="wins" id="teamCWins">0</div>
+                    <button class="button" onclick="adjustScore('C', 1)">+1</button>
+                    <button class="button secondary" style="margin-top: 0.3rem;" onclick="adjustScore('C', -1)">-1</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Reset -->
+        <div class="section">
+            <h2>Game Reset</h2>
+            <div class="button-group">
+                <button class="button danger" onclick="resetGame()">Reset Entire Game</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ===== STATE =====
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let timerRunning = false;
+        let queuedTeam = null;
+        let wordList = [];
+        let wordIndex = 0;
+        let turnActive = false;
+        let turnWordsGuessed = 0;
+
+        const teamMap = {'A':'1','B':'2','C':'3'};
+
+        // ===== TV TITLES LIST =====
+        function loadWordList() {
+            const text = document.getElementById('wordListInput').value.toUpperCase().trim();
+            wordList = text.split('\n').map(w => w.trim()).filter(w => w.length > 0);
+            wordIndex = 0;
+
+            const state = getState();
+            state.wordList = wordList;
+            state.wordIndex = 0;
+            saveState(state);
+
+            document.getElementById('wordCountDisplay').textContent = wordList.length;
+            document.getElementById('currentWordIndex').textContent = wordList.length > 0 ? '1' : '-';
+        }
+
+        function randomizeWordList() {
+            const text = document.getElementById('wordListInput').value.toUpperCase().trim();
+            let items = text.split('\n').map(w => w.trim()).filter(w => w.length > 0);
+            // Fisher-Yates shuffle
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+            document.getElementById('wordListInput').value = items.join('\n');
+            loadWordList();
+        }
+
+        function clearWordList() {
+            document.getElementById('wordListInput').value = '';
+            wordList = [];
+            wordIndex = 0;
+            const state = getState();
+            state.wordList = [];
+            state.wordIndex = 0;
+            delete state.currentWord;
+            saveState(state);
+            document.getElementById('wordCountDisplay').textContent = '0';
+            document.getElementById('currentWordIndex').textContent = '-';
+            updateCurrentTitleDisplay();
+        }
+
+        function loadSavedWordList() {
+            const state = getState();
+            if (state.wordList && state.wordList.length > 0) {
+                wordList = state.wordList;
+                wordIndex = state.wordIndex || 0;
+                document.getElementById('wordListInput').value = wordList.join('\n');
+                document.getElementById('wordCountDisplay').textContent = wordList.length;
+                document.getElementById('currentWordIndex').textContent = (wordIndex + 1);
+            }
+        }
+
+        // ===== QUEUE TEAM =====
+        function queueTeam(team) {
+            queuedTeam = team;
+            const state = getState();
+            const teamName = state['team' + teamMap[team] + 'Name'] || ('TEAM ' + teamMap[team]);
+
+            state.gamePhase = 'queued';
+            state.queuedTeam = team;
+            state.queuedTeamName = teamName;
+            state.timerRunning = false;
+            state.timerSeconds = 0;
+            state.turnActive = false;
+            delete state.currentWord;
+            saveState(state);
+
+            document.getElementById('turnStatus').textContent = teamName + ' QUEUED';
+            document.getElementById('turnStatus').style.color = '#ffd96b';
+            updateCurrentTitleDisplay();
+            updateCorrectBtn();
+        }
+
+        // ===== START TURN =====
+        function startTurn() {
+            if (!queuedTeam) {
+                alert('Queue a team first!');
+                return;
+            }
+            if (wordList.length === 0) {
+                alert('Load a TV titles list first!');
+                return;
+            }
+
+            const timerLength = parseInt(document.getElementById('timerLengthInput').value) || 90;
+            timeRemaining = timerLength;
+            turnActive = true;
+            turnWordsGuessed = 0;
+
+            // Show the first title
+            const currentWord = wordList[wordIndex] || '';
+
+            const state = getState();
+            state.gamePhase = 'playing';
+            state.currentTeam = queuedTeam;
+            state.currentWord = currentWord;
+            state.timerSeconds = timeRemaining;
+            state.timerRunning = true;
+            state.turnActive = true;
+            state.turnWordsGuessed = 0;
+            state.clearDrawing = true;
+            saveState(state);
+
+            const teamName = state['team' + teamMap[queuedTeam] + 'Name'] || ('TEAM ' + teamMap[queuedTeam]);
+            document.getElementById('turnStatus').textContent = teamName + ' PLAYING';
+            document.getElementById('turnStatus').style.color = '#10ad74';
+            document.getElementById('currentWordIndex').textContent = (wordIndex + 1);
+            updateCurrentTitleDisplay();
+            updateCorrectBtn();
+
+            startTimer();
+        }
+
+        // ===== CONFIRM CORRECT (Alan presses when guesser picks right poster) =====
+        function confirmCorrect() {
+            if (!turnActive) return;
+
+            // Award point to current team
+            const state = getState();
+            const team = queuedTeam;
+            if (!state['team' + team]) state['team' + team] = { wins: 0 };
+            state['team' + team].wins = (state['team' + team].wins || 0) + 1;
+
+            // Flash correct on other screens
+            state.showWinner = true;
+            saveState(state);
+            updateScores();
+
+            turnWordsGuessed++;
+
+            // Clear the flash after delay, then advance
+            setTimeout(() => {
+                const s = getState();
+                s.showWinner = false;
+                saveState(s);
+                advanceWord();
+            }, 2000);
+        }
+
+        // ===== NEXT TITLE (after correct) =====
+        function advanceWord() {
+            wordIndex++;
+
+            if (wordIndex >= wordList.length) {
+                endTurn();
+                return;
+            }
+
+            const currentWord = wordList[wordIndex];
+            const state = getState();
+            state.currentWord = currentWord;
+            state.wordIndex = wordIndex;
+            state.clearDrawing = true;
+            state.turnWordsGuessed = turnWordsGuessed;
+            saveState(state);
+
+            document.getElementById('currentWordIndex').textContent = (wordIndex + 1);
+            updateCurrentTitleDisplay();
+        }
+
+        // ===== TIMER =====
+        function startTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            timerRunning = true;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (timeRemaining > 0) {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    const s = getState();
+                    s.timerSeconds = timeRemaining;
+                    s.timerRunning = true;
+                    saveState(s);
+                } else {
+                    timerExpired();
+                }
+            }, 1000);
+        }
+
+        function timerExpired() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            timerRunning = false;
+            turnActive = false;
+
+            const state = getState();
+            const teamName = state['team' + teamMap[queuedTeam] + 'Name'] || ('TEAM ' + teamMap[queuedTeam]);
+
+            state.gamePhase = 'timesUp';
+            state.timerRunning = false;
+            state.timerSeconds = 0;
+            state.turnActive = false;
+            state.timesUpTeam = teamName;
+            state.timesUpScore = turnWordsGuessed;
+            saveState(state);
+
+            document.getElementById('turnStatus').textContent = "TIME'S UP";
+            document.getElementById('turnStatus').style.color = '#ff1744';
+            updateTimerDisplay();
+            updateCorrectBtn();
+            updateCurrentTitleDisplay();
+        }
+
+        function endTurn() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            timerRunning = false;
+            turnActive = false;
+            timeRemaining = 0;
+
+            const state = getState();
+
+            state.gamePhase = 'ended';
+            state.timerRunning = false;
+            state.timerSeconds = 0;
+            state.turnActive = false;
+            state.currentTeam = null;
+            delete state.currentWord;
+            saveState(state);
+
+            queuedTeam = null;
+            document.getElementById('turnStatus').textContent = 'IDLE';
+            document.getElementById('turnStatus').style.color = '#c9a961';
+            updateTimerDisplay();
+            updateCorrectBtn();
+            updateCurrentTitleDisplay();
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+                const s = getState();
+                s.timerRunning = false;
+                saveState(s);
+            }
+        }
+
+        function resumeTimer() {
+            if (!timerRunning && timeRemaining > 0 && turnActive) {
+                const s = getState();
+                s.timerRunning = true;
+                saveState(s);
+                startTimer();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = minutes + ':' + seconds.toString().padStart(2, '0');
+            const timerEl = document.getElementById('timerDisplay');
+            if (timeRemaining <= 10) timerEl.style.color = '#ff1744';
+            else if (timeRemaining <= 30) timerEl.style.color = '#ff9800';
+            else timerEl.style.color = '#c9a961';
+        }
+
+        // ===== UI HELPERS =====
+        function updateCorrectBtn() {
+            const btn = document.getElementById('correctBtn');
+            btn.disabled = !turnActive;
+        }
+
+        function updateCurrentTitleDisplay() {
+            const display = document.getElementById('currentTitleDisplay');
+            const titleText = document.getElementById('currentTitleText');
+            const progress = document.getElementById('currentTitleProgress');
+
+            if (turnActive && wordList.length > 0 && wordIndex < wordList.length) {
+                display.style.display = 'block';
+                titleText.textContent = wordList[wordIndex];
+                progress.textContent = (wordIndex + 1) + ' of ' + wordList.length + ' | Scored this round: ' + turnWordsGuessed;
+            } else {
+                display.style.display = 'none';
+                titleText.textContent = '-';
+                progress.textContent = '-';
+            }
+        }
+
+        // ===== SCORES =====
+        function adjustScore(team, delta) {
+            const state = getState();
+            if (!state['team' + team]) state['team' + team] = { wins: 0 };
+            state['team' + team].wins = Math.max(0, (state['team' + team].wins || 0) + delta);
+            saveState(state);
+            updateScores();
+        }
+
+        function updateScores() {
+            const state = getState();
+            document.getElementById('teamAWins').textContent = (state.teamA && state.teamA.wins) || 0;
+            document.getElementById('teamBWins').textContent = (state.teamB && state.teamB.wins) || 0;
+            document.getElementById('teamCWins').textContent = (state.teamC && state.teamC.wins) || 0;
+        }
+
+        // ===== RESET =====
+        function resetGame() {
+            if (!confirm('Reset entire game? This will clear all scores and progress.')) return;
+            endTurn();
+            localStorage.removeItem('game5State');
+            wordList = [];
+            wordIndex = 0;
+            document.getElementById('wordListInput').value = '';
+            document.getElementById('wordCountDisplay').textContent = '0';
+            document.getElementById('currentWordIndex').textContent = '-';
+            updateScores();
+            updateCurrentTitleDisplay();
+        }
+
+        // ===== TEAM NAMES =====
+        function updateTeamNames() {
+            const state = getState();
+            state.team1Name = document.getElementById('team1NameInput').value.toUpperCase().trim() || 'TEAM 1';
+            state.team2Name = document.getElementById('team2NameInput').value.toUpperCase().trim() || 'TEAM 2';
+            state.team3Name = document.getElementById('team3NameInput').value.toUpperCase().trim() || 'TEAM 3';
+            saveState(state);
+            applyTeamNames(state);
+        }
+
+        function loadTeamNames() {
+            const state = getState();
+            if (state.team1Name) document.getElementById('team1NameInput').value = state.team1Name;
+            if (state.team2Name) document.getElementById('team2NameInput').value = state.team2Name;
+            if (state.team3Name) document.getElementById('team3NameInput').value = state.team3Name;
+            applyTeamNames(state);
+        }
+
+        function applyTeamNames(state) {
+            const n1 = state.team1Name || 'TEAM 1';
+            const n2 = state.team2Name || 'TEAM 2';
+            const n3 = state.team3Name || 'TEAM 3';
+            document.getElementById('teamAHeader').textContent = n1;
+            document.getElementById('teamBHeader').textContent = n2;
+            document.getElementById('teamCHeader').textContent = n3;
+            document.getElementById('scoreTeamAName').textContent = n1;
+            document.getElementById('scoreTeamBName').textContent = n2;
+            document.getElementById('scoreTeamCName').textContent = n3;
+        }
+
+        // ===== ROSTER & ASSIGNMENT =====
+        function getRoster() {
+            try { return JSON.parse(localStorage.getItem('playerStatusBoard') || '[]'); }
+            catch (e) { return []; }
+        }
+
+        let teamAssignments = { A: [], B: [], C: [] };
+
+        function loadTeamAssignments() {
+            const state = getState();
+            if (state.teamAssignments) {
+                teamAssignments = state.teamAssignments;
+                if (!teamAssignments.C) teamAssignments.C = [];
+            }
+        }
+
+        function renderTeamAssignment() {
+            const roster = getRoster().filter(function(p) { return p.status === 'alive'; });
+            const assignedIds = teamAssignments.A.concat(teamAssignments.B).concat(teamAssignments.C);
+            const unassigned = roster.filter(function(p) { return assignedIds.indexOf(p.id) === -1; });
+            renderAssignedList('teamAPlayers', teamAssignments.A, 'A');
+            renderAssignedList('teamBPlayers', teamAssignments.B, 'B');
+            renderAssignedList('teamCPlayers', teamAssignments.C, 'C');
+            renderUnassignedList('unassignedPlayers', unassigned);
+        }
+
+        function renderAssignedList(containerId, playerIds, team) {
+            const container = document.getElementById(containerId);
+            const roster = getRoster();
+            container.innerHTML = playerIds.map(function(id) {
+                const p = roster.find(function(r) { return r.id === id; });
+                if (!p) return '';
+                var photoHtml = p.photo ? '<img src="' + p.photo + '">' : '';
+                return '<div class="assign-player-item">' + photoHtml +
+                    '<span>' + p.name + '</span>' +
+                    '<button class="remove-btn" onclick="unassignPlayer(' + id + ',\'' + team + '\')">X</button></div>';
+            }).join('');
+        }
+
+        function renderUnassignedList(containerId, players) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = players.map(function(p) {
+                var photoHtml = p.photo ? '<img src="' + p.photo + '">' : '';
+                return '<div class="assign-player-item">' + photoHtml +
+                    '<span>' + p.name + '</span>' +
+                    '<button onclick="assignPlayer(' + p.id + ',\'A\')">1</button>' +
+                    '<button onclick="assignPlayer(' + p.id + ',\'B\')">2</button>' +
+                    '<button onclick="assignPlayer(' + p.id + ',\'C\')">3</button></div>';
+            }).join('');
+        }
+
+        function assignPlayer(playerId, team) {
+            teamAssignments.A = teamAssignments.A.filter(function(id) { return id !== playerId; });
+            teamAssignments.B = teamAssignments.B.filter(function(id) { return id !== playerId; });
+            teamAssignments.C = teamAssignments.C.filter(function(id) { return id !== playerId; });
+            teamAssignments[team].push(playerId);
+            saveTeamAssignments();
+            renderTeamAssignment();
+        }
+
+        function unassignPlayer(playerId, team) {
+            teamAssignments[team] = teamAssignments[team].filter(function(id) { return id !== playerId; });
+            saveTeamAssignments();
+            renderTeamAssignment();
+        }
+
+        function saveTeamAssignments() {
+            const state = getState();
+            state.teamAssignments = teamAssignments;
+            saveState(state);
+        }
+
+        // ===== UTILS =====
+        function getState() {
+            return JSON.parse(localStorage.getItem('game5State') || '{}');
+        }
+
+        function saveState(state) {
+            localStorage.setItem('game5State', JSON.stringify(state));
+        }
+
+        // ===== TOGGLE WORD VIEW =====
+        let showingWord = false;
+        function toggleMode() {
+            showingWord = !showingWord;
+            if (showingWord) {
+                document.getElementById('wordMode').classList.add('active');
+                document.getElementById('controlMode').classList.remove('active');
+                document.getElementById('toggleText').textContent = 'Show Controls';
+            } else {
+                document.getElementById('wordMode').classList.remove('active');
+                document.getElementById('controlMode').classList.add('active');
+                document.getElementById('toggleText').textContent = 'Show Word';
+            }
+        }
+
+        // ===== INIT =====
+        setInterval(() => {
+            updateScores();
+            // Keep big word in sync
+            const s = getState();
+            if (s.currentWord) document.getElementById('bigWord').textContent = s.currentWord;
+        }, 500);
+
+        updateScores();
+        loadTeamAssignments();
+        renderTeamAssignment();
+        loadTeamNames();
+        loadSavedWordList();
+        updateCurrentTitleDisplay();
+        updateCorrectBtn();
+        setInterval(function() { renderTeamAssignment(); }, 5000);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/sync.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game 4 - Test Controller</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #c9a961;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            background: #252525;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border: 2px solid #333;
+        }
+
+        h2 {
+            color: #c9a961;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .player-control {
+            background: #1a1a1a;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .player-name {
+            color: #c9a961;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            background: #c9a961;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        button:hover {
+            background: #d4af37;
+        }
+
+        button.danger {
+            background: #aa4011;
+            color: #fff;
+        }
+
+        button.success {
+            background: #10ad74;
+            color: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .item-btn {
+            transition: opacity 0.3s ease;
+        }
+
+        .item-btn.used {
+            opacity: 0.25;
+            text-decoration: line-through;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Game 4 Auction - Test Controller</h1>
+
+        <div class="section">
+            <h2>Set Player Bids</h2>
+            <div class="player-grid" id="playerGrid"></div>
+            <div class="button-group">
+                <button onclick="updateBids()">Update All Bids</button>
+                <button class="danger" onclick="clearBids()">Clear All Bids</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Item Control</h2>
+            <div style="margin-bottom: 1rem;">
+                <label style="color: #aaa;">Item Number (1-16):</label>
+                <input type="number" id="itemNumber" value="1" min="1" max="16" style="width: 100px;">
+            </div>
+            <div class="button-group">
+                <button class="success" onclick="showCovered()">Cover Item (Cloche Down)</button>
+                <button onclick="resetUsedItems()" class="danger">Reset All Items</button>
+            </div>
+            <div style="margin: 1rem 0; color: #aaa;">Reveal Items (click to reveal & award):</div>
+            <div class="button-group" id="itemButtons">
+                <button class="item-btn" data-item-id="0" onclick="revealAndMark(this, '🛡️', 'SHIELD')">🛡️ SHIELD</button>
+                <button class="item-btn" data-item-id="1" onclick="revealAndMark(this, '🪙', 'STEAL ITEM')">🪙 STEAL ITEM</button>
+                <button class="item-btn" data-item-id="2" onclick="revealAndMark(this, '💰', 'SWAP COINS')">💰 SWAP COINS</button>
+                <button class="item-btn" data-item-id="3" onclick="revealAndMark(this, '🗳️', 'EXTRA VOTE')">🗳️ EXTRA VOTE</button>
+                <button class="item-btn" data-item-id="4" onclick="revealAndMark(this, '💵', '10 COINS')">💵 10 COINS</button>
+                <button class="item-btn" data-item-id="5" onclick="revealAndMark(this, '🎁', 'GIVE 5 COINS')">🎁 GIVE 5 COINS</button>
+                <button class="item-btn" data-item-id="6" onclick="revealAndMark(this, '🪙', '1 COIN')">🪙 1 COIN</button>
+                <button class="item-btn" data-item-id="7" onclick="revealAndMark(this, '💸', 'LOSE 2X BID')">💸 LOSE 2X BID</button>
+                <button class="item-btn" data-item-id="8" onclick="revealAndMark(this, '🤢', 'GROSS FOOD')">🤢 GROSS FOOD</button>
+                <button class="item-btn" data-item-id="9" onclick="revealAndMark(this, '🥃', 'TAKE A SHOT')">🥃 TAKE A SHOT</button>
+                <button class="item-btn" data-item-id="10" onclick="revealAndMark(this, '🎤', 'KARAOKE')">🎤 KARAOKE</button>
+                <button class="item-btn" data-item-id="11" onclick="revealAndMark(this, '💣', 'TRUTH BOMB')">💣 TRUTH BOMB</button>
+                <button class="item-btn" data-item-id="12" onclick="revealAndMark(this, '👉', 'ACCUSATION')">👉 ACCUSATION</button>
+                <button class="item-btn" data-item-id="13" onclick="revealAndMark(this, '🧔', 'DEMPSEY DONATION')">🧔 DEMPSEY DONATION</button>
+                <button class="item-btn" data-item-id="14" onclick="revealAndMark(this, '🎸', 'BENSON FUNKO')">🎸 BENSON FUNKO</button>
+                <button class="item-btn" data-item-id="15" onclick="revealAndMark(this, '❓❓', 'DOUBLE GAMBLE')">❓❓ DOUBLE GAMBLE</button>
+            </div>
+            <div class="button-group" style="margin-top: 0.5rem;">
+                <button onclick="nextItem()">Next Item</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Quick Test Scenarios</h2>
+            <div class="button-group">
+                <button onclick="testScenario1()">Scenario 1: Close Race</button>
+                <button onclick="testScenario2()">Scenario 2: Clear Winner</button>
+                <button onclick="testScenario3()">Scenario 3: All In</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Roster Utilities ---
+        function getRoster() {
+            try { return JSON.parse(localStorage.getItem('playerStatusBoard') || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function getPlayerNames() {
+            const roster = getRoster();
+            if (roster.length > 0) return roster.map(p => p.name);
+            return Array.from({length: 16}, (_, i) => 'Player ' + (i + 1));
+        }
+
+        let players = getPlayerNames();
+
+        // Refresh roster periodically
+        setInterval(function() {
+            const newNames = getPlayerNames();
+            if (JSON.stringify(newNames) !== JSON.stringify(players)) {
+                players = newNames;
+                initPlayerGrid();
+            }
+        }, 5000);
+
+        function initPlayerGrid() {
+            const grid = document.getElementById('playerGrid');
+            grid.innerHTML = players.map((name, index) => `
+                <div class="player-control">
+                    <div class="player-name">${name}</div>
+                    <input type="number" id="bid${index + 1}" placeholder="$0" min="0" step="50">
+                </div>
+            `).join('');
+        }
+
+        function updateBids() {
+            const bids = [];
+            players.forEach((name, index) => {
+                const amount = parseInt(document.getElementById(`bid${index + 1}`).value) || 0;
+                bids.push({
+                    playerId: index + 1,
+                    playerName: name,
+                    amount: amount
+                });
+            });
+
+            const state = getState();
+            state.bids = bids;
+            saveState(state);
+
+            alert('Bids updated! Check the TV display.');
+        }
+
+        function clearBids() {
+            players.forEach((name, index) => {
+                document.getElementById(`bid${index + 1}`).value = '';
+            });
+
+            const state = getState();
+            state.bids = [];
+            saveState(state);
+
+            alert('All bids cleared!');
+        }
+
+        function showCovered() {
+            const state = getState();
+            state.revealing = false;
+            saveState(state);
+            // Cloche covered
+        }
+
+        function revealItem(emoji, description) {
+            const state = getState();
+            state.revealing = true;
+            state.revealedItem = {
+                emoji: emoji,
+                description: description
+            };
+            saveState(state);
+        }
+
+        function revealAndMark(btn, emoji, description) {
+            revealItem(emoji, description);
+            btn.classList.add('used');
+            // Save used state
+            const usedItems = JSON.parse(localStorage.getItem('auctionUsedItems') || '[]');
+            const itemId = btn.getAttribute('data-item-id');
+            if (!usedItems.includes(itemId)) {
+                usedItems.push(itemId);
+                localStorage.setItem('auctionUsedItems', JSON.stringify(usedItems));
+            }
+        }
+
+        function resetUsedItems() {
+            localStorage.removeItem('auctionUsedItems');
+            document.querySelectorAll('.item-btn').forEach(btn => btn.classList.remove('used'));
+        }
+
+        function loadUsedItems() {
+            const usedItems = JSON.parse(localStorage.getItem('auctionUsedItems') || '[]');
+            usedItems.forEach(id => {
+                const btn = document.querySelector('.item-btn[data-item-id="' + id + '"]');
+                if (btn) btn.classList.add('used');
+            });
+        }
+
+        function nextItem() {
+            const itemNum = parseInt(document.getElementById('itemNumber').value) || 1;
+            const nextNum = Math.min(itemNum + 1, 16);
+            document.getElementById('itemNumber').value = nextNum;
+
+            const state = getState();
+            state.currentItem = nextNum;
+            state.revealing = false;
+            state.bids = [];
+            saveState(state);
+
+            // Clear bid inputs
+            players.forEach((name, index) => {
+                document.getElementById(`bid${index + 1}`).value = '';
+            });
+
+            // Moving to next item
+        }
+
+        function testScenario1() {
+            // Close race between 3 players
+            document.getElementById('bid1').value = '500';
+            document.getElementById('bid2').value = '480';
+            document.getElementById('bid3').value = '475';
+            updateBids();
+        }
+
+        function testScenario2() {
+            // Clear winner
+            document.getElementById('bid5').value = '800';
+            document.getElementById('bid7').value = '200';
+            document.getElementById('bid10').value = '150';
+            document.getElementById('bid12').value = '100';
+            updateBids();
+        }
+
+        function testScenario3() {
+            // Many players bidding
+            for (let i = 1; i <= 12; i++) {
+                document.getElementById(`bid${i}`).value = Math.floor(Math.random() * 900) + 100;
+            }
+            updateBids();
+        }
+
+        function getState() {
+            return JSON.parse(localStorage.getItem('game4State') || '{}');
+        }
+
+        function saveState(state) {
+            localStorage.setItem('game4State', JSON.stringify(state));
+        }
+
+        // Initialize
+        initPlayerGrid();
+        loadUsedItems();
+
+        // Set initial state
+        const initialState = getState();
+        if (!initialState.currentItem) {
+            initialState.currentItem = 1;
+            initialState.bids = [];
+            initialState.revealing = false;
+            saveState(initialState);
+        }
+    </script>
+</body>
+</html>
